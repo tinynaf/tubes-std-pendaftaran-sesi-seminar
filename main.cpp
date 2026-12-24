@@ -67,6 +67,7 @@ int main() {
                 string jawab;
                 cout << "Apakah masih ingin menginput? (ya/tidak): ";
                 cin >> jawab;
+                cout<<endl;
                 if (jawab == "ya" || jawab == "YA" || jawab == "Ya" || jawab == "y" || jawab == "Y") {
                     lanjutInput = true;
                 } else {
@@ -106,6 +107,7 @@ int main() {
                 string jawab;
                 cout << "Apakah masih ingin menginput? (ya/tidak): ";
                 cin >> jawab;
+                cout<<endl;
                 if (jawab == "ya" || jawab == "YA" || jawab == "Ya" || jawab == "y" || jawab == "Y") {
                     lanjutInput = true;
                 } else {
@@ -125,6 +127,7 @@ int main() {
                 string jawab;
                 cout << "Apakah masih ingin menginput? (ya/tidak): ";
                 cin >> jawab;
+                cout<<endl;
                 if (jawab == "ya" || jawab == "YA" || jawab == "Ya" || jawab == "y" || jawab == "Y") {
                     lanjutInput = true;
                 } else {
