@@ -209,6 +209,65 @@ void deleteChild(ListParent &LP, ListChild &LC, string kodeSesi) {
     }
 }
 
+bool isValidFormatJam(string formatJam) {
+    bool valid = true;
+    if (formatJam.length() != 5 || formatJam[2] != '.') {
+        valid = false;
+    }
+
+    int index = 0;
+    while (index < 5 && valid) {
+        if (index != 2) {
+            if (formatJam[index] < '0' || formatJam[index] > '9') {
+                valid = false;
+            }
+        }
+        index++;
+    }
+
+    if (valid) {
+        int jam = (formatJam[0] - '0') * 10 + (formatJam[1] - '0');
+        int menit = (formatJam[3] - '0') * 10 + (formatJam[4] - '0');
+        if (jam < 0 || jam > 23 || menit < 0 || menit > 59) {
+            valid = false;
+        }
+    }
+    return valid;
+}
+
+int jamKeMenit(string formatJam) {
+    if (!isValidFormatJam(formatJam)) {
+        return -1;
+    }
+    int jam = (formatJam[0] - '0') * 10 + (formatJam[1] - '0');
+    int menit = (formatJam[3] - '0') * 10 + (formatJam[4] - '0');
+    return jam * 60 + menit;
+}
+
+void hitungDurasiJamMenit(string jamMulai, string jamSelesai, int &jamDurasi, int &menitDurasi) {
+    int mulaiMenit = jamKeMenit(jamMulai);
+    int selesaiMenit = jamKeMenit(jamSelesai);
+
+    if (mulaiMenit < 0 || selesaiMenit < 0) {
+        jamDurasi = 0;
+        menitDurasi = 0;
+    } else {
+        int selisihMenit = selesaiMenit - mulaiMenit;
+        if (selisihMenit < 0) {
+            selisihMenit += 24 * 60; // Mendukung sesi lintas tengah malam
+        }
+        jamDurasi = selisihMenit / 60;
+        menitDurasi = selisihMenit % 60;
+    }
+}
+
+string formatDurasiSesi(string jamMulai, string jamSelesai) {
+    int jamDurasi = 0;
+    int menitDurasi = 0;
+    hitungDurasiJamMenit(jamMulai, jamSelesai, jamDurasi, menitDurasi);
+    return to_string(jamDurasi) + " jam " + to_string(menitDurasi) + " menit";
+}
+
 void showAllParentWithChild(ListParent LP) {
     adrParent P = LP.first;
     if (P == nullptr) {
@@ -224,8 +283,9 @@ void showAllParentWithChild(ListParent LP) {
                 while (R != nullptr) {
                     cout << "   -> [" << R->child->info.kode << "] "
                          << R->child->info.judul << " ("
-                         << R->child->info.jamMulai << ":00 - "
-                         << R->child->info.jamSelesai << ":00)\n";
+                         << R->child->info.jamMulai << " - "
+                         << R->child->info.jamSelesai << " | Durasi: "
+                         << formatDurasiSesi(R->child->info.jamMulai, R->child->info.jamSelesai) << ")\n";
                     R = R->next;
                 }
             }
@@ -243,7 +303,8 @@ void showAllChildWithParent(ListParent LP, ListChild LC) {
             cout << "Kode: " << C->info.kode << " | Judul: " << C->info.judul
                  << " | Pembicara: " << C->info.pembicara
                  << " | Ruang: " << C->info.ruang
-                 << " | Jam: " << C->info.jamMulai << ":00-" << C->info.jamSelesai << ":00"
+                 << " | Jam: " << C->info.jamMulai << "-" << C->info.jamSelesai
+                 << " (" << formatDurasiSesi(C->info.jamMulai, C->info.jamSelesai) << ")"
                  << " | Kuota: " << C->info.terisi << "/" << C->info.kuota << "\n";
 
             adrParent P = LP.first;
@@ -337,18 +398,15 @@ void deleteBST(adrBST &root, string idPeserta) {
             if (root->left == nullptr && root->right == nullptr) {
                 delete root;
                 root = nullptr;
-            }
-            else if (root->left == nullptr) {
+            } else if (root->left == nullptr) {
                 adrBST temp = root;
                 root = root->right;
                 delete temp;
-            }
-            else if (root->right == nullptr) {
+            } else if (root->right == nullptr) {
                 adrBST temp = root;
                 root = root->left;
                 delete temp;
-            }
-            else {
+            } else {
                 adrBST temp = findMinNodeBST(root->right);
                 root->info = temp->info;
                 deleteBST(root->right, temp->info.id);
@@ -423,13 +481,90 @@ int countNodesBST(adrBST root) {
     return 1 + countNodesBST(root->left) + countNodesBST(root->right);
 }
 
+void searchPesertaById(adrBST root, ListParent LP, string idPeserta) {
+    adrBST hasilBST = searchBST(root, idPeserta);
+    adrParent P = findParent(LP, idPeserta);
+
+    if (hasilBST == nullptr && P == nullptr) {
+        cout << "Hasil Pencarian Peserta: ID '" << idPeserta << "' tidak ditemukan.\n";
+    } else {
+        cout << "=== DETAIL PESERTA ===\n";
+        if (hasilBST != nullptr) {
+            cout << "ID       : " << hasilBST->info.id << "\n";
+            cout << "Nama     : " << hasilBST->info.nama << "\n";
+            cout << "Instansi : " << hasilBST->info.instansi << "\n";
+        } else {
+            cout << "ID       : " << P->info.id << "\n";
+            cout << "Nama     : " << P->info.nama << "\n";
+            cout << "Instansi : " << P->info.instansi << "\n";
+        }
+
+        if (P != nullptr) {
+            cout << "Sesi diikuti (" << countChildOfParent(P) << "):\n";
+            adrRelasi R = P->firstRelasi;
+            if (R == nullptr) {
+                cout << " - Belum mendaftar sesi apapun.\n";
+            } else {
+                while (R != nullptr) {
+                    cout << " - [" << R->child->info.kode << "] " << R->child->info.judul
+                         << " (" << R->child->info.jamMulai << "-" << R->child->info.jamSelesai
+                         << " | Durasi: " << formatDurasiSesi(R->child->info.jamMulai, R->child->info.jamSelesai) << ")\n";
+                    R = R->next;
+                }
+            }
+        }
+    }
+}
+
+void searchSesiByKode(ListParent LP, ListChild LC, string kodeSesi) {
+    adrChild C = findChild(LC, kodeSesi);
+    if (C == nullptr) {
+        cout << "Hasil Pencarian Sesi: Kode '" << kodeSesi << "' tidak ditemukan.\n";
+    } else {
+        cout << "=== DETAIL SESI SEMINAR ===\n";
+        cout << "Kode       : " << C->info.kode << "\n";
+        cout << "Judul      : " << C->info.judul << "\n";
+        cout << "Pembicara  : " << C->info.pembicara << "\n";
+        cout << "Ruang      : " << C->info.ruang << "\n";
+        cout << "Jam        : " << C->info.jamMulai << " - " << C->info.jamSelesai << "\n";
+        cout << "Durasi     : " << formatDurasiSesi(C->info.jamMulai, C->info.jamSelesai) << "\n";
+        cout << "Kuota      : " << C->info.terisi << "/" << C->info.kuota << "\n";
+
+        cout << "Daftar Peserta Terdaftar:\n";
+        adrParent P = LP.first;
+        bool adaPeserta = false;
+        while (P != nullptr) {
+            if (isBerelasi(P, C->info.kode)) {
+                cout << " - [" << P->info.id << "] " << P->info.nama << " (" << P->info.instansi << ")\n";
+                adaPeserta = true;
+            }
+            P = P->next;
+        }
+        if (!adaPeserta) {
+            cout << " - Belum ada peserta yang mendaftar.\n";
+        }
+    }
+}
+
 bool cekJadwalBentrok(adrParent P, InfoSesi sesiBaru) {
     bool bentrok = false;
     adrRelasi R = P->firstRelasi;
 
+    int baruMulai = jamKeMenit(sesiBaru.jamMulai);
+    int baruSelesai = jamKeMenit(sesiBaru.jamSelesai);
+    if (baruSelesai < baruMulai) {
+        baruSelesai += 24 * 60;
+    }
+
     while (R != nullptr && !bentrok) {
         InfoSesi sLama = R->child->info;
-        if (sesiBaru.jamMulai < sLama.jamSelesai && sLama.jamMulai < sesiBaru.jamSelesai) {
+        int lamaMulai = jamKeMenit(sLama.jamMulai);
+        int lamaSelesai = jamKeMenit(sLama.jamSelesai);
+        if (lamaSelesai < lamaMulai) {
+            lamaSelesai += 24 * 60;
+        }
+
+        if (baruMulai < lamaSelesai && lamaMulai < baruSelesai) {
             bentrok = true;
         } else {
             R = R->next;
@@ -457,7 +592,8 @@ void daftarPesertaKeSesi(ListParent &LP, ListChild &LC, string idPeserta, string
         adrRelasi R = alokasiRelasi(C);
         insertLastRelasi(P, R);
         C->info.terisi++;
-        cout << "Berhasil: " << P->info.nama << " terdaftar pada sesi " << C->info.judul << ".\n";
+        cout << "Berhasil: " << P->info.nama << " terdaftar pada sesi " << C->info.judul
+             << " (Durasi: " << formatDurasiSesi(C->info.jamMulai, C->info.jamSelesai) << ").\n";
     }
 }
 
@@ -481,7 +617,8 @@ void checkInPesertaViaBST(adrBST root, ListParent LP, string idPeserta) {
                 while (R != nullptr) {
                     cout << " - [" << R->child->info.kode << "] " << R->child->info.judul
                          << " | Ruang: " << R->child->info.ruang
-                         << " (" << R->child->info.jamMulai << ":00-" << R->child->info.jamSelesai << ":00)\n";
+                         << " (" << R->child->info.jamMulai << "-" << R->child->info.jamSelesai
+                         << " | Durasi: " << formatDurasiSesi(R->child->info.jamMulai, R->child->info.jamSelesai) << ")\n";
                     R = R->next;
                 }
             }
@@ -505,7 +642,9 @@ void tampilkanStatistikSesi(ListChild LC, int kuotaMinimal) {
 
         cout << "=== SESI TERPOPULER ===\n";
         cout << "[" << terpopuler->info.kode << "] " << terpopuler->info.judul
-             << " (Pendaftar: " << terpopuler->info.terisi << "/" << terpopuler->info.kuota << ")\n\n";
+             << " (" << terpopuler->info.jamMulai << "-" << terpopuler->info.jamSelesai
+             << ", Durasi: " << formatDurasiSesi(terpopuler->info.jamMulai, terpopuler->info.jamSelesai)
+             << " | Pendaftar: " << terpopuler->info.terisi << "/" << terpopuler->info.kuota << ")\n\n";
 
         cout << "=== SESI BELUM MEMENUHI KUOTA MINIMAL (< " << kuotaMinimal << " peserta) ===\n";
         C = LC.first;
