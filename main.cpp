@@ -31,6 +31,8 @@ int main() {
         cout << "8.  Tampilkan Semua Sesi & Pesertanya\n";
         cout << "9.  Cek Status Relasi Peserta & Sesi\n";
         cout << "10. Hitung Jumlah Sesi Peserta / Jumlah Peserta Sesi\n";
+        cout << "15. Cari Peserta berdasarkan ID (MLL & BST)\n";
+        cout << "16. Cari Sesi Seminar berdasarkan Kode\n";
         cout << "--- FITUR KHUSUS & OPERASI BST ---\n";
         cout << endl;
         cout << "11. Check-In Cepat Peserta via BST\n";
@@ -61,27 +63,30 @@ int main() {
             }
         } else if (pilihan == 2) {
             InfoSesi s;
-            cout << "Masukkan Kode Sesi      : ";
+            cout << "Masukkan Kode Sesi           : ";
             cin >> s.kode;
             cin.ignore();
-            cout << "Masukkan Judul Sesi     : ";
+            cout << "Masukkan Judul Sesi          : ";
             getline(cin, s.judul);
-            cout << "Masukkan Pembicara      : ";
+            cout << "Masukkan Pembicara           : ";
             getline(cin, s.pembicara);
-            cout << "Masukkan Ruang          : ";
+            cout << "Masukkan Ruang               : ";
             getline(cin, s.ruang);
-            cout << "Jam Mulai (0-23)        : ";
+            cout << "Jam Mulai (format 00.00)     : ";
             cin >> s.jamMulai;
-            cout << "Jam Selesai (0-23)      : ";
+            cout << "Jam Selesai (format 00.00)   : ";
             cin >> s.jamSelesai;
-            cout << "Kuota Maksimal          : ";
+            cout << "Kuota Maksimal               : ";
             cin >> s.kuota;
 
-            if (findChild(LC, s.kode) != nullptr) {
+            if (!isValidformatJam(s.jamMulai) || !isValidformatJam(s.jamSelesai)) {
+                cout << "Gagal: Format jam harus 00.00 (contoh: 08.30).\n";
+            } else if (findChild(LC, s.kode) != nullptr) {
                 cout << "Gagal: Kode Sesi sudah ada.\n";
             } else {
                 insertFirstChild(LC, alokasiChild(s));
-                cout << "Sesi berhasil ditambahkan.\n";
+                cout << "Sesi berhasil ditambahkan. Durasi: "
+                     << formatDurasiSesi(s.jamMulai, s.jamSelesai) << "\n";
             }
         } else if (pilihan == 3) {
             string idP, kodeS;
@@ -170,6 +175,16 @@ int main() {
             cout << "Key Maksimum (ID Terbesar): " << getMaxKeyBST(rootBST) << "\n";
             cout << "Tinggi Pohon BST          : " << getHeightBST(rootBST) << "\n";
             cout << "Jumlah Node BST           : " << countNodesBST(rootBST) << "\n";
+        } else if (pilihan == 15) {
+            string idP;
+            cout << "Masukkan ID Peserta yang dicari: ";
+            cin >> idP;
+            searchPesertaById(rootBST, LP, idP);
+        } else if (pilihan == 16) {
+            string kodeS;
+            cout << "Masukkan Kode Sesi yang dicari: ";
+            cin >> kodeS;
+            searchSesiByKode(LP, LC, kodeS);
         } else if (pilihan == 0) {
             cout << "Program selesai.\n";
         } else {
