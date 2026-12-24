@@ -79,7 +79,7 @@ int main() {
             cout << "Kuota Maksimal               : ";
             cin >> s.kuota;
 
-            if (!isValidformatJam(s.jamMulai) || !isValidformatJam(s.jamSelesai)) {
+            if (!isValidFormatJam(s.jamMulai) || !isValidFormatJam(s.jamSelesai)) {
                 cout << "Gagal: Format jam harus 00.00 (contoh: 08.30).\n";
             } else if (findChild(LC, s.kode) != nullptr) {
                 cout << "Gagal: Kode Sesi sudah ada.\n";
