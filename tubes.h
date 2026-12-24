@@ -16,8 +16,8 @@ struct InfoSesi {
     string judul;
     string pembicara;
     string ruang;
-    string jamMulai; //formatnya JJ.MM
-    string jamSelesai; // formatnya JJ.MM
+    string jamMulai;   // Format "HH.MM", contoh: "08.30"
+    string jamSelesai; // Format "HH.MM", contoh: "10.45"
     int kuota;
     int terisi;
 };
@@ -98,11 +98,13 @@ string getMaxKeyBST(adrBST root);
 int getHeightBST(adrBST root);
 int countNodesBST(adrBST root);
 
-bool isValidFormatJam(string formatJam);
-int jamKeMenit(string formatJam);
+// Validasi jam ("HH.MM") & perhitungan durasi
+bool isValidFormatJam(string jamFormat);
+int jamKeMenit(string jamFormat);
 void hitungDurasiJamMenit(string jamMulai, string jamSelesai, int &jamDurasi, int &menitDurasi);
 string formatDurasiSesi(string jamMulai, string jamSelesai);
 
+// Pencarian terpisah (Peserta vs Sesi)
 void searchPesertaById(adrBST root, ListParent LP, string idPeserta);
 void searchSesiByKode(ListParent LP, ListChild LC, string kodeSesi);
 

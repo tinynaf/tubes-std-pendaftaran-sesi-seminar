@@ -209,16 +209,16 @@ void deleteChild(ListParent &LP, ListChild &LC, string kodeSesi) {
     }
 }
 
-bool isValidFormatJam(string formatJam) {
+bool isValidFormatJam(string jamFormat) {
     bool valid = true;
-    if (formatJam.length() != 5 || formatJam[2] != '.') {
+    if (jamFormat.length() != 5 || jamFormat[2] != '.') {
         valid = false;
     }
 
     int index = 0;
     while (index < 5 && valid) {
         if (index != 2) {
-            if (formatJam[index] < '0' || formatJam[index] > '9') {
+            if (jamFormat[index] < '0' || jamFormat[index] > '9') {
                 valid = false;
             }
         }
@@ -226,8 +226,8 @@ bool isValidFormatJam(string formatJam) {
     }
 
     if (valid) {
-        int jam = (formatJam[0] - '0') * 10 + (formatJam[1] - '0');
-        int menit = (formatJam[3] - '0') * 10 + (formatJam[4] - '0');
+        int jam = (jamFormat[0] - '0') * 10 + (jamFormat[1] - '0');
+        int menit = (jamFormat[3] - '0') * 10 + (jamFormat[4] - '0');
         if (jam < 0 || jam > 23 || menit < 0 || menit > 59) {
             valid = false;
         }
@@ -235,12 +235,12 @@ bool isValidFormatJam(string formatJam) {
     return valid;
 }
 
-int jamKeMenit(string formatJam) {
-    if (!isValidFormatJam(formatJam)) {
+int jamKeMenit(string jamFormat) {
+    if (!isValidFormatJam(jamFormat)) {
         return -1;
     }
-    int jam = (formatJam[0] - '0') * 10 + (formatJam[1] - '0');
-    int menit = (formatJam[3] - '0') * 10 + (formatJam[4] - '0');
+    int jam = (jamFormat[0] - '0') * 10 + (jamFormat[1] - '0');
+    int menit = (jamFormat[3] - '0') * 10 + (jamFormat[4] - '0');
     return jam * 60 + menit;
 }
 
@@ -254,7 +254,7 @@ void hitungDurasiJamMenit(string jamMulai, string jamSelesai, int &jamDurasi, in
     } else {
         int selisihMenit = selesaiMenit - mulaiMenit;
         if (selisihMenit < 0) {
-            selisihMenit += 24 * 60; // Mendukung sesi lintas tengah malam
+            selisihMenit += 24 * 60;
         }
         jamDurasi = selisihMenit / 60;
         menitDurasi = selisihMenit % 60;
